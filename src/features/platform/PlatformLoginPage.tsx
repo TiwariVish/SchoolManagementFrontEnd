@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
-import { Alert, Box, Chip, Stack, Typography } from '@mui/material';
+import { Alert, Box, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -17,12 +16,6 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password'),
 });
 type Values = z.infer<typeof schema>;
-
-const HIGHLIGHTS = [
-  'Every school, college and university you serve, in one list',
-  'Trials, plans and modules managed per customer',
-  'Every change recorded in an audit log',
-];
 
 export function PlatformLoginPage() {
   const { platformLogin } = useAuth();
@@ -47,29 +40,52 @@ export function PlatformLoginPage() {
   });
 
   return (
-    <AuthLayout headline="Your iSkool business, at a glance." highlights={HIGHLIGHTS}>
-      <Chip
-        icon={<AdminPanelSettingsRoundedIcon />}
-        label="Platform console"
-        color="primary"
-        variant="outlined"
-        sx={{ mb: 2, fontWeight: 600 }}
-      />
-      <Typography variant="h4">Super admin sign in</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, mb: 4 }}>
-        For the iSkool team only. School and college staff sign in on the regular login page.
-      </Typography>
+    <AuthLayout>
+      <Box sx={{ textAlign: 'center', mb: 3.5 }}>
+        <Typography variant="h5" fontWeight={700}>
+          Welcome back!
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+          Please enter your credentials to sign in!
+        </Typography>
+      </Box>
 
       <Box component="form" noValidate onSubmit={submit}>
         <Stack spacing={2.25}>
           {error && <Alert severity="error">{error}</Alert>}
-          <FormText control={control} name="email" label="Email" type="email" autoComplete="username" autoFocus />
-          <PasswordField control={control} name="password" label="Password" autoComplete="current-password" />
-          <LoadingButton type="submit" size="large" variant="contained" loading={formState.isSubmitting} fullWidth>
+          <Box>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.75 }}>
+              Email address
+            </Typography>
+            <FormText
+              control={control}
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              autoComplete="username"
+              autoFocus
+            />
+          </Box>
+          <Box>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.75 }}>
+              Password
+            </Typography>
+            <PasswordField
+              control={control}
+              name="password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+            />
+          </Box>
+          <LoadingButton type="submit" size="large" variant="contained" loading={formState.isSubmitting} fullWidth sx={{ mt: 0.5 }}>
             Sign in
           </LoadingButton>
         </Stack>
       </Box>
+
+      <Typography variant="caption" color="text.secondary" display="block" textAlign="center" sx={{ mt: 3 }}>
+        Platform console for super administrators. School and college staff sign in on the regular login page.
+      </Typography>
     </AuthLayout>
   );
 }

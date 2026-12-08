@@ -25,6 +25,7 @@ import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import MenuOpenRoundedIcon from '@mui/icons-material/MenuOpenRounded';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import { Suspense, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useAcademicYear } from '@/app/academic-year';
@@ -32,6 +33,7 @@ import { useAuth } from '@/app/auth';
 import { LoadingState } from '@/components/states';
 import { colorFor, initials, titleCase } from '@/lib/format';
 import { useColorMode } from '@/theme/color-mode';
+import { SettingsDrawer } from './SettingsDrawer';
 import { SIDEBAR_COLLAPSED, SIDEBAR_WIDTH, Sidebar } from './Sidebar';
 
 const COLLAPSE_KEY = 'iskool.sidebarCollapsed';
@@ -41,6 +43,7 @@ export function AppShell() {
   const desktop = useMediaQuery(theme.breakpoints.up('lg'));
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const width = desktop ? (collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_WIDTH) : 0;
 
   const toggleSidebar = () => {
@@ -64,10 +67,11 @@ export function AppShell() {
               borderRight: 1,
               borderColor: 'divider',
               transition: theme.transitions.create('width'),
+              zIndex: theme.zIndex.drawer + 1,
             },
           }}
         >
-          <Sidebar collapsed={collapsed} />
+          <Sidebar collapsed={collapsed} settingsOpen={settingsOpen} onToggleSettings={() => setSettingsOpen((o) => !o)} />
         </Drawer>
       ) : (
         <Drawer
@@ -76,9 +80,19 @@ export function AppShell() {
           ModalProps={{ keepMounted: true }}
           sx={{ '& .MuiDrawer-paper': { width: SIDEBAR_WIDTH } }}
         >
-          <Sidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
+          <Sidebar
+            collapsed={false}
+            settingsOpen={settingsOpen}
+            onNavigate={() => setMobileOpen(false)}
+            onToggleSettings={() => {
+              setMobileOpen(false);
+              setSettingsOpen(true);
+            }}
+          />
         </Drawer>
       )}
+
+      <SettingsDrawer open={settingsOpen} sidebarWidth={width} onClose={() => setSettingsOpen(false)} />
 
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <TopBar onMenu={toggleSidebar} collapsed={collapsed && desktop} />
@@ -170,6 +184,17 @@ function TopBar({ onMenu, collapsed }: { onMenu: () => void; collapsed: boolean 
             </Stack>
           </Box>
           <Divider />
+          <MenuItem
+            onClick={() => {
+              setAnchor(null);
+              navigate('/profile');
+            }}
+          >
+            <ListItemIcon>
+              <PersonRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            My profile
+          </MenuItem>
           <MenuItem
             onClick={() => {
               setAnchor(null);

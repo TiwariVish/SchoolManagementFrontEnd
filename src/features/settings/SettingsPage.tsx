@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toApiError } from '@/api/errors';
 import { useSettings, useUpdateSettings } from '@/api/hooks';
 import type { SettingsMap, SettingsSection } from '@/api/types';
@@ -36,13 +37,21 @@ const SECTIONS: { key: SettingsSection; label: string; description: string }[] =
 ];
 
 export function SettingsPage() {
-  const [tab, setTab] = useState<SettingsSection>('labels');
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('section') as SettingsSection | null;
+  const tab: SettingsSection = SECTIONS.some((s) => s.key === requested) ? (requested as SettingsSection) : 'labels';
   const section = SECTIONS.find((s) => s.key === tab)!;
+
   return (
     <>
       <PageHeader title="Settings" subtitle="Changes apply to everyone in your institute immediately." />
       <Card>
-        <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={tab}
+          onChange={(_e, v: SettingsSection) => setParams({ section: v }, { replace: true })}
+          variant="scrollable"
+          sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}
+        >
           {SECTIONS.map((s) => (
             <Tab key={s.key} value={s.key} label={s.label} />
           ))}

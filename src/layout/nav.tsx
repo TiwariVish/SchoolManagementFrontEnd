@@ -12,7 +12,7 @@ import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
 import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded';
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import type { ReactNode } from 'react';
 import { plural, type AuthContextValue } from '@/app/auth';
 
@@ -23,7 +23,7 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  title: string;
+  title?: string;
   items: NavItem[];
 }
 
@@ -31,7 +31,6 @@ export function buildNav({ can, labels, isTeacher, me }: AuthContextValue): NavG
   const isEmployee = me?.profile?.type === 'EMPLOYEE';
   const groups: NavGroup[] = [
     {
-      title: 'Overview',
       items: [
         { label: 'Dashboard', to: '/', icon: <DashboardRoundedIcon /> },
         ...(isTeacher || isEmployee ? [{ label: 'My classes', to: '/my-classes', icon: <SchoolRoundedIcon /> }] : []),
@@ -76,10 +75,13 @@ export function buildNav({ can, labels, isTeacher, me }: AuthContextValue): NavG
       title: 'Administration',
       items: [
         ...(can('institute.read') ? [{ label: 'Institute', to: '/institute', icon: <ApartmentRoundedIcon /> }] : []),
-        ...(can('settings.read') ? [{ label: 'Settings', to: '/settings', icon: <TuneRoundedIcon /> }] : []),
         ...(can('roles.read') ? [{ label: 'Roles & access', to: '/roles', icon: <AdminPanelSettingsRoundedIcon /> }] : []),
       ],
     },
   ];
   return groups.filter((group) => group.items.length > 0);
+}
+
+export function buildFooterNav(): NavItem[] {
+  return [{ label: 'Settings', to: '/settings', icon: <SettingsRoundedIcon /> }];
 }

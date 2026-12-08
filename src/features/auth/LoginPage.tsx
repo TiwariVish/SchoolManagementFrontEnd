@@ -56,7 +56,7 @@ export function LoginPage() {
     setPending(true);
     try {
       await login({ ...values, instituteCode });
-      navigate(from, { replace: true });
+      navigate(from === '/login' ? '/' : from, { replace: true });
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.code === 'INSTITUTE_SELECTION_REQUIRED') {
@@ -72,12 +72,16 @@ export function LoginPage() {
   if (choices) {
     return (
       <AuthLayout>
-        <Typography variant="h4">Choose an institute</Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
-          Your account has access to more than one institute.
-        </Typography>
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
+          <Typography variant="h5" fontWeight={700}>
+            Choose an institute
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+            Your account has access to more than one institute.
+          </Typography>
+        </Box>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        <List disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+        <List disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 2.5, overflow: 'hidden' }}>
           {choices.map((choice) => (
             <ListItemButton key={choice.code} disabled={pending} onClick={() => attempt(getValues(), choice.code)} divider>
               <ListItemAvatar>
@@ -90,32 +94,60 @@ export function LoginPage() {
             </ListItemButton>
           ))}
         </List>
-        <Link component="button" onClick={() => setChoices(null)} sx={{ mt: 3 }}>
-          Use a different account
-        </Link>
+        <Box sx={{ textAlign: 'center', mt: 3 }}>
+          <Link component="button" onClick={() => setChoices(null)}>
+            Use a different account
+          </Link>
+        </Box>
       </AuthLayout>
     );
   }
 
   return (
     <AuthLayout>
-      <Typography variant="h4">Welcome back</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, mb: 4 }}>
-        Sign in to continue to your institute.
-      </Typography>
+      <Box sx={{ textAlign: 'center', mb: 3.5 }}>
+        <Typography variant="h5" fontWeight={700}>
+          Welcome back!
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+          Please enter your credentials to sign in!
+        </Typography>
+      </Box>
 
       <Box component="form" noValidate onSubmit={handleSubmit((values) => attempt(values))}>
         <Stack spacing={2.25}>
           {error && <Alert severity="error">{error}</Alert>}
-          <FormText control={control} name="email" label="Email" type="email" autoComplete="email" autoFocus />
-          <PasswordField control={control} name="password" label="Password" autoComplete="current-password" />
-          <LoadingButton type="submit" size="large" variant="contained" loading={pending} fullWidth>
+          <Box>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.75 }}>
+              Email address
+            </Typography>
+            <FormText
+              control={control}
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              autoComplete="email"
+              autoFocus
+            />
+          </Box>
+          <Box>
+            <Typography variant="body2" fontWeight={600} sx={{ mb: 0.75 }}>
+              Password
+            </Typography>
+            <PasswordField
+              control={control}
+              name="password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+            />
+          </Box>
+          <LoadingButton type="submit" size="large" variant="contained" loading={pending} fullWidth sx={{ mt: 0.5 }}>
             Sign in
           </LoadingButton>
         </Stack>
       </Box>
 
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 4, textAlign: 'center' }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
         New to iSkool?{' '}
         <Link component={RouterLink} to="/register" fontWeight={600}>
           Set up your institute

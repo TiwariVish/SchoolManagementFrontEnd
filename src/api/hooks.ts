@@ -10,6 +10,7 @@ import type {
   Id,
   Institute,
   Level,
+  MyProfile,
   MyTeaching,
   Page,
   Program,
@@ -272,11 +273,12 @@ export function useSetCurriculum() {
   });
 }
 
-export const useSubjects = (params: { page?: number; limit?: number; q?: string } = {}) =>
+export const useSubjects = (params: { page?: number; limit?: number; q?: string } = {}, enabled = true) =>
   useQuery({
     queryKey: ['subjects', params],
     queryFn: () => get<Page<Subject>>('/subjects', { limit: 100, ...params }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 
 export function useSaveSubject() {
@@ -469,4 +471,15 @@ export function useSetClassTeacher() {
 export function useMyTeaching(enabled = true) {
   const scope = useYearScope();
   return useQuery({ queryKey: [...scope, 'me-teaching'], queryFn: () => get<MyTeaching>('/me/teaching'), enabled, retry: false });
+}
+
+export const useMyProfile = () =>
+  useQuery({ queryKey: ['me-profile'], queryFn: () => get<MyProfile>('/me/profile') });
+
+export function useUpdateMyProfile() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (body: { name?: string; phone?: string }) => (await api.patch<MyProfile>('/me/profile', body)).data,
+    onSuccess: () => invalidate(['me-profile'], ['me'], ['employees']),
+  });
 }

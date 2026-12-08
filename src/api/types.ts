@@ -218,6 +218,11 @@ export interface MyTeaching {
   subjects: { assignmentId: Id; role: TeachingRole; since: string; offering: CourseOffering | null }[];
 }
 
+export interface MyProfile {
+  user: { id: Id; name: string; email: string; phone?: string };
+  employee: Employee | null;
+}
+
 export interface Role {
   id: Id;
   key: string;

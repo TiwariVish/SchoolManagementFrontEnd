@@ -28,6 +28,7 @@ const FeesPage = page(() => import('@/features/finance/FeesPage'), 'FeesPage');
 const SalariesPage = page(() => import('@/features/finance/SalariesPage'), 'SalariesPage');
 const StaffAttendancePage = page(() => import('@/features/attendance/StaffAttendancePage'), 'StaffAttendancePage');
 const ChangePasswordPage = page(() => import('@/features/auth/ChangePasswordPage'), 'ChangePasswordPage');
+const MyProfilePage = page(() => import('@/features/account/MyProfilePage'), 'MyProfilePage');
 
 const guarded = (permission: string, Component: ComponentType) => (
   <RequirePermission permission={permission}>
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
               { path: 'fees', element: guarded('fees.read', FeesPage) },
               { path: 'salaries', element: guarded('payroll.read', SalariesPage) },
               { path: 'attendance', element: guarded('attendance.read', StaffAttendancePage) },
+              { path: 'profile', element: <MyProfilePage /> },
               { path: 'account/password', element: <ChangePasswordPage /> },
               { path: '*', element: <NotFound /> },
             ],
